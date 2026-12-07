@@ -35,16 +35,14 @@ pub fn define_current_work_day(datetime: DateTime<Local>, last_hour: u32) -> Str
     today
 }
 
-pub fn work(not_path: &str, date_in_string: Option<String>) {
-    let _ = initialize_project(not_path);
-
-    // Validate the provided date if any, then resolve to a concrete YYYY-MM-DD string.
-    let resolved_date = match date_in_string {
+/// Validate the optional YYYY-MM-DD date, or fall back on the current work day.
+pub fn resolve_work_day(date_in_string: Option<String>) -> String {
+    match date_in_string {
         Some(ref date) if !is_valid_string_date(date) => {
             eprintln!("🛑 Invalid date format: {}. Expected YYYY-MM-DD.", date);
             std::process::exit(1);
         }
-        Some(ref date) => date.clone(),
+        Some(date) => date,
         None => {
             let last_hour = crate::configurations::get::get_config()
                 .ok()
@@ -52,7 +50,13 @@ pub fn work(not_path: &str, date_in_string: Option<String>) {
                 .unwrap_or(DEFAULT_WORK_DAY_LAST_HOUR);
             define_current_work_day(Local::now(), last_hour)
         }
-    };
+    }
+}
+
+pub fn work(not_path: &str, date_in_string: Option<String>) {
+    let _ = initialize_project(not_path);
+
+    let resolved_date = resolve_work_day(date_in_string.clone());
 
     // Create (or reuse) the work file.
     if let Err(e) =

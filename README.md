@@ -107,6 +107,25 @@ Or
 cargo run s
 ```
 
+## Daily report (WIP)
+
+Write the `## Bilan` section of the day's work note with [Claude Code](https://claude.com/claude-code):
+what was done today and the plan for the next work day, without naming people.
+
+Requires the `claude` CLI (set `claude_path` in `config.toml` if it is not in your `PATH`).
+
+```sh
+cargo run report
+```
+
+Or, for a given day:
+
+```sh
+cargo run r 2026-07-31
+```
+
+Running it again replaces the existing `## Bilan` section.
+
 ## Development
 
 Unit tests:
