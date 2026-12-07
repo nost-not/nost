@@ -6,6 +6,7 @@ mod files;
 mod projects;
 mod statistics;
 use crate::commands::new::new;
+use crate::commands::report::report;
 use crate::commands::stats::stats;
 use crate::commands::work::work;
 use crate::configurations::get::get_not_path;
@@ -40,6 +41,8 @@ fn main() {
         } else {
             work(&not_path(), None);
         }
+    } else if args[1] == "report" || args[1] == "r" {
+        report(args.get(2).cloned());
     } else if args[1] == "stats" || args[1] == "s" {
         stats(&not_path(), args);
     } else {
