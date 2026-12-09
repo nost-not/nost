@@ -1,14 +1,9 @@
 use serde_json::{json, Value};
-use std::{env, fs::create_dir_all, path::Path};
+use std::{fs::create_dir_all, path::Path};
 
 use crate::dates::get::get_now_as_string;
 
-pub fn get_project_config_path() -> String {
-    // compose configuration path and create configuration folder
-    let not_path = env::var("NOT_PATH").unwrap_or_else(|_| {
-        eprintln!("NOT_PATH environment variable not set.");
-        std::process::exit(1);
-    });
+pub fn get_project_config_path(not_path: &str) -> String {
     format!("{}/{}/", not_path, ".nost")
 }
 
@@ -16,12 +11,7 @@ pub fn get_project_config_path() -> String {
  * Checks if the configuration file `project.json` exists
  * in the configuration directory in root/.nost
  */
-pub fn is_project_initialized() -> bool {
-    let not_path = env::var("NOT_PATH").unwrap_or_else(|_| {
-        eprintln!("NOT_PATH environment variable not set.");
-        std::process::exit(1);
-    });
-
+pub fn is_project_initialized(not_path: &str) -> bool {
     let project_config_path = format!("{}/.nost/project.json", not_path);
     log::debug!(
         "Checking if configuration exists at path: {}",
@@ -34,11 +24,11 @@ pub fn is_project_initialized() -> bool {
  * Create a project.json file in the not path/.nost folder
  * if it does not exist, or update the last_updated timestamp if it does.
  */
-pub fn initialize_project() -> Result<String, Box<dyn std::error::Error>> {
+pub fn initialize_project(not_path: &str) -> Result<String, Box<dyn std::error::Error>> {
     // check if there is an existing configuration folder with a file
-    if is_project_initialized() {
+    if is_project_initialized(not_path) {
         // if this file exists update the file
-        let project_config_path: String = get_project_config_path();
+        let project_config_path: String = get_project_config_path(not_path);
         let config_content = std::fs::read_to_string(&project_config_path)?;
         let mut config: Value = serde_json::from_str(&config_content)?;
 
@@ -50,7 +40,7 @@ pub fn initialize_project() -> Result<String, Box<dyn std::error::Error>> {
     }
 
     log::debug!("No configuration found. Initializing configuration...");
-    let configuration_path = get_project_config_path();
+    let configuration_path = get_project_config_path(not_path);
     create_dir_all(&configuration_path)?;
 
     // create en empty configuration file

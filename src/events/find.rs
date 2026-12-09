@@ -5,8 +5,11 @@ use std::{
 
 use crate::{events::models::Event, projects::initialize::get_project_config_path};
 
-pub fn find_all_events_file_paths(date_in_string: Option<&String>) -> Option<Vec<PathBuf>> {
-    let config_path = get_project_config_path();
+pub fn find_all_events_file_paths(
+    not_path: &str,
+    date_in_string: Option<&String>,
+) -> Option<Vec<PathBuf>> {
+    let config_path = get_project_config_path(not_path);
     let events_dir = format!("{}/events", config_path);
 
     if !Path::new(&events_dir).exists() {
@@ -47,8 +50,8 @@ pub fn find_all_events_file_paths(date_in_string: Option<&String>) -> Option<Vec
     Some(events_paths)
 }
 
-pub fn find_last_event(date_in_string: Option<String>) -> Option<Event> {
-    let events_paths = find_all_events_file_paths(date_in_string.as_ref());
+pub fn find_last_event(not_path: &str, date_in_string: Option<String>) -> Option<Event> {
+    let events_paths = find_all_events_file_paths(not_path, date_in_string.as_ref());
 
     events_paths.as_ref()?;
 
@@ -112,9 +115,9 @@ mod tests {
     #[serial_test::serial]
     fn test_find_last_event_no_events_file() {
         let dir = tempdir().unwrap();
-        env::set_var("NOT_PATH", dir.path().to_str().unwrap());
+        let not_path = dir.path().to_str().unwrap();
 
-        let result = find_last_event(None);
+        let result = find_last_event(not_path, None);
         assert!(result.is_none(), "Expected None when no events file exists");
     }
 
@@ -122,7 +125,7 @@ mod tests {
     #[serial_test::serial]
     fn test_find_last_event_single_session() {
         let dir = tempdir().unwrap();
-        env::set_var("NOT_PATH", dir.path().to_str().unwrap());
+        let not_path = dir.path().to_str().unwrap();
 
         let sessions = vec![Event {
             day: "2026-08-13".to_string(),
@@ -130,8 +133,8 @@ mod tests {
             stop: None,
         }];
 
-        write_ndjson_sessions(dir.path().to_str().unwrap(), "2026-08", &sessions);
-        let result = find_last_event(None);
+        write_ndjson_sessions(not_path, "2026-08", &sessions);
+        let result = find_last_event(not_path, None);
 
         assert!(result.is_some());
         let session = result.unwrap();
@@ -143,7 +146,7 @@ mod tests {
     #[serial_test::serial]
     fn test_find_last_event_filters_last_day() {
         let dir = tempdir().unwrap();
-        env::set_var("NOT_PATH", dir.path().to_str().unwrap());
+        let not_path = dir.path().to_str().unwrap();
 
         let sessions = vec![
             Event {
@@ -158,8 +161,8 @@ mod tests {
             },
         ];
 
-        write_ndjson_sessions(dir.path().to_str().unwrap(), "2026-08", &sessions);
-        let result = find_last_event(None);
+        write_ndjson_sessions(not_path, "2026-08", &sessions);
+        let result = find_last_event(not_path, None);
 
         assert!(result.is_some());
         let session = result.unwrap();
@@ -172,7 +175,7 @@ mod tests {
     #[serial_test::serial]
     fn test_find_last_event_returns_last_session_of_day() {
         let dir = tempdir().unwrap();
-        env::set_var("NOT_PATH", dir.path().to_str().unwrap());
+        let not_path = dir.path().to_str().unwrap();
 
         let sessions = vec![
             Event {
@@ -192,8 +195,8 @@ mod tests {
             },
         ];
 
-        write_ndjson_sessions(dir.path().to_str().unwrap(), "2026-08", &sessions);
-        let result = find_last_event(None);
+        write_ndjson_sessions(not_path, "2026-08", &sessions);
+        let result = find_last_event(not_path, None);
 
         assert!(result.is_some());
         let session = result.unwrap();

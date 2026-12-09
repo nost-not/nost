@@ -16,6 +16,22 @@ pub fn get_config() -> Result<Config, Box<dyn std::error::Error>> {
  * Get a specific value from the configuration file based on the provided key.
  * i.e. get_value_from_config("not_path") will return the value of the "not_path" key in the configuration file.
  */
+/**
+ * Get the path of the NOT notes folder from `not_path` in config.toml.
+ * This is the only source for this path.
+ */
+pub fn get_not_path() -> Result<String, String> {
+    let hint = "Make sure a `config.toml` exists (copy it from `config.toml.dist`) \
+                with a non-empty `not_path` entry.";
+    match get_value_from_config("not_path") {
+        Ok(path) if !path.trim().is_empty() => Ok(path),
+        Ok(_) => Err(format!("🛑 `not_path` is empty in configuration.\n{hint}")),
+        Err(e) => Err(format!(
+            "🛑 Could not read `not_path` from configuration: {e}.\n{hint}"
+        )),
+    }
+}
+
 pub fn get_value_from_config(key: &str) -> Result<String, Box<dyn std::error::Error>> {
     if key.is_empty() {
         return Err("Config key cannot be empty".into());

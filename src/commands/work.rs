@@ -35,8 +35,8 @@ pub fn define_current_work_day(datetime: DateTime<Local>, last_hour: u32) -> Str
     today
 }
 
-pub fn work(date_in_string: Option<String>) {
-    let _ = initialize_project();
+pub fn work(not_path: &str, date_in_string: Option<String>) {
+    let _ = initialize_project(not_path);
 
     // Validate the provided date if any, then resolve to a concrete YYYY-MM-DD string.
     let resolved_date = match date_in_string {
@@ -55,15 +55,17 @@ pub fn work(date_in_string: Option<String>) {
     };
 
     // Create (or reuse) the work file.
-    if let Err(e) = create_note_file_with_folders("work".to_string(), Some(resolved_date.clone())) {
+    if let Err(e) =
+        create_note_file_with_folders(not_path, "work".to_string(), Some(resolved_date.clone()))
+    {
         eprintln!("{e}");
         std::process::exit(1);
     }
 
-    let last_event = crate::events::find::find_last_event(date_in_string.clone());
+    let last_event = crate::events::find::find_last_event(not_path, date_in_string.clone());
     let _next_event = compute_next_event(last_event, &resolved_date, &Local::now().to_rfc3339());
 
-    record(_next_event, date_in_string.clone()).unwrap();
+    record(not_path, _next_event, date_in_string.clone()).unwrap();
 
     std::process::exit(0);
 }

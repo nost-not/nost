@@ -24,24 +24,14 @@ fn resolve_file_date(date_in_string: Option<&str>, now: DateTime<Local>) -> Stri
 }
 
 pub fn create_note_file_with_folders(
+    not_path: &str,
     note_type: String,
     date_in_string: Option<String>,
 ) -> std::io::Result<String> {
-    // get the path of the folder to create
-    let not_path = match get_value_from_config("not_path") {
-        Ok(path) => path,
-        Err(e) => {
-            return Err(Error::other(format!(
-                "🛑 Could not read `not_path` from configuration: {e}.\n\
-                 Make sure a `config.toml` exists (copy it from `config.toml.dist`) \
-                 with a `not_path` entry."
-            )));
-        }
-    };
     let file_date = resolve_file_date(date_in_string.as_deref(), Local::now());
     let file_name = name_from_iso_date_str(&file_date);
     let file_naive_date = parse_iso_date(&file_date).unwrap();
-    let today_folder_path = build_folder_path(&not_path, file_naive_date);
+    let today_folder_path = build_folder_path(not_path, file_naive_date);
 
     log::debug!(
         "🚨 Creating note file with folders at path: {}",

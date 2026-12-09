@@ -6,7 +6,10 @@ use chrono::{DateTime, Datelike, Local, NaiveDate};
 use log::debug;
 use std::collections::{HashMap, HashSet};
 
-pub fn compute_month_stats(month: Option<&str>) -> Result<MonthStats, std::io::Error> {
+pub fn compute_month_stats(
+    not_path: &str,
+    month: Option<&str>,
+) -> Result<MonthStats, std::io::Error> {
     // get the month to compute stats for, defaulting to the current month if not provided
     let date = match month {
         Some(m) => NaiveDate::parse_from_str(&format!("{}-01", m), "%Y-%m-%d").map_err(|e| {
@@ -23,7 +26,7 @@ pub fn compute_month_stats(month: Option<&str>) -> Result<MonthStats, std::io::E
     let month_str = date.format("%Y-%m").to_string();
 
     // get all events for the month
-    let events = find_all_events_file_paths(Some(&month_str))
+    let events = find_all_events_file_paths(not_path, Some(&month_str))
         .ok_or_else(|| {
             std::io::Error::new(
                 std::io::ErrorKind::NotFound,
@@ -239,7 +242,7 @@ mod tests {
     #[serial_test::serial]
     fn compute_month_stats_reads_requested_month_from_ndjson_files() {
         let dir = tempdir().unwrap();
-        env::set_var("NOT_PATH", dir.path().to_str().unwrap());
+        let not_path = dir.path().to_str().unwrap();
 
         write_ndjson_events(
             dir.path().to_str().unwrap(),
@@ -267,7 +270,7 @@ mod tests {
             )],
         );
 
-        let stats = compute_month_stats(Some("2026-08")).unwrap();
+        let stats = compute_month_stats(not_path, Some("2026-08")).unwrap();
 
         assert_eq!(stats.total_work_days, 2);
         assert_eq!(stats.total_duration_in_minutes, 180);
