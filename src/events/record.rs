@@ -10,7 +10,7 @@ use crate::{
     projects::initialize::get_project_config_path,
 };
 
-pub fn record(event: Event, date_in_string: Option<String>) -> Result<(), Error> {
+pub fn record(not_path: &str, event: Event, date_in_string: Option<String>) -> Result<(), Error> {
     // add the event to the events file for the current month
     let month = match date_in_string {
         Some(date_in_string) => {
@@ -26,7 +26,7 @@ pub fn record(event: Event, date_in_string: Option<String>) -> Result<(), Error>
         None => Local::now().format("%Y-%m").to_string(),
     };
 
-    let config_path = get_project_config_path();
+    let config_path = get_project_config_path(not_path);
     let events_dir = format!("{}/events", config_path);
     let events_file_path = format!("{}/{}.ndjson", events_dir, month);
 

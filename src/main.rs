@@ -8,6 +8,7 @@ mod statistics;
 use crate::commands::new::new;
 use crate::commands::stats::stats;
 use crate::commands::work::work;
+use crate::configurations::get::get_not_path;
 use dotenv::dotenv;
 use std::env;
 
@@ -28,24 +29,32 @@ fn main() {
     } else if args[1] == "new" || args[1] == "n" {
         if args.len() > 2 {
             let date_arg = args[2].clone();
-            new(Some(date_arg));
+            new(&not_path(), Some(date_arg));
         } else {
-            new(None);
+            new(&not_path(), None);
         }
     } else if args[1] == "work" || args[1] == "w" {
         if args.len() > 2 {
             let date_arg = args[2].clone();
-            work(Some(date_arg));
+            work(&not_path(), Some(date_arg));
         } else {
-            work(None);
+            work(&not_path(), None);
         }
     } else if args[1] == "stats" || args[1] == "s" {
-        stats(args);
+        stats(&not_path(), args);
     } else {
         eprintln!("Unknown command: \"{}\"", args[1]);
         print_help();
         std::process::exit(1);
     }
+}
+
+/// Read `not_path` from config.toml, or exit with an actionable error.
+fn not_path() -> String {
+    get_not_path().unwrap_or_else(|e| {
+        eprintln!("{e}");
+        std::process::exit(1);
+    })
 }
 
 fn print_help() {
@@ -64,8 +73,7 @@ Options:\n\
   -V, --version        Print version\n\
 \n\
 Configuration:\n\
-  Reads `not_path` and `language` from config.toml (see config.toml.dist).\n\
-  Also requires the NOT_PATH environment variable (see .env.dist).",
+  Reads `not_path` and `language` from config.toml (see config.toml.dist).",
         env!("CARGO_PKG_VERSION")
     );
 }

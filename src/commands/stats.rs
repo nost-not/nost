@@ -2,7 +2,7 @@ use crate::dates::validate::is_valid_month_string;
 use crate::statistics::compute::compute_month_stats;
 use crate::statistics::print::print_stats;
 
-pub fn stats(args: Vec<String>) {
+pub fn stats(not_path: &str, args: Vec<String>) {
     // Optional first arg is month in format YYYY-MM
     let month = if args.len() > 2 {
         let m = args[2].as_str();
@@ -15,7 +15,7 @@ pub fn stats(args: Vec<String>) {
         None
     };
 
-    let stats = match compute_month_stats(month.as_deref()) {
+    let stats = match compute_month_stats(not_path, month.as_deref()) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("💥 Cannot compute stats: \"{}\".", e);
@@ -63,7 +63,7 @@ mod tests {
     #[serial_test::serial]
     fn stats_prints_monthly_summary_for_valid_month() {
         let dir = tempdir().unwrap();
-        env::set_var("NOT_PATH", dir.path().to_str().unwrap());
+        let not_path = dir.path().to_str().unwrap();
         env::set_var("NOST_WORK_SALARY", "100");
         env::set_var("NOST_WORK_CURRENCY", "EUR");
 
@@ -86,11 +86,10 @@ mod tests {
             )],
         );
 
-        stats(vec![
-            "nost".to_string(),
-            "s".to_string(),
-            "2026-08".to_string(),
-        ]);
+        stats(
+            not_path,
+            vec!["nost".to_string(), "s".to_string(), "2026-08".to_string()],
+        );
 
         assert!(true); // smoke test: asserts no panic
     }
