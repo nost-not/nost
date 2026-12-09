@@ -119,7 +119,7 @@ fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, Str
     Ok(recap)
 }
 
-pub fn work_day_recap(date_in_string: Option<String>) {
+pub fn work_day_recap(not_path: &str, date_in_string: Option<String>) {
     let config = get_config().unwrap_or_else(|e| {
         eprintln!("🛑 Cannot read the configuration: {}", e);
         std::process::exit(1);
@@ -129,7 +129,7 @@ pub fn work_day_recap(date_in_string: Option<String>) {
 
     let note_path = format!(
         "{}{}.work.md",
-        build_folder_path(&config.not_path.to_string_lossy(), date),
+        build_folder_path(not_path, date),
         name_from_iso_date_str(&day)
     );
     let note = fs::read_to_string(&note_path).unwrap_or_else(|e| {
