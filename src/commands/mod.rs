@@ -1,4 +1,4 @@
 pub mod new;
-pub mod report;
 pub mod stats;
 pub mod work;
+pub mod work_day_recap;
