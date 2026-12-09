@@ -1,3 +1,4 @@
+use crate::configurations::get::get_config;
 use crate::dates::validate::is_valid_month_string;
 use crate::statistics::compute::compute_month_stats;
 use crate::statistics::print::print_stats;
@@ -29,7 +30,17 @@ pub fn stats(not_path: &str, args: Vec<String>) {
         stats
     );
 
-    let stats_content = print_stats(stats);
+    // the salary is optional: without work_daily_rate it is 0
+    let config = get_config().ok();
+    let daily_rate = config
+        .as_ref()
+        .and_then(|c| c.work_daily_rate)
+        .unwrap_or(0.0);
+    let currency = config
+        .and_then(|c| c.work_currency)
+        .unwrap_or_else(|| "EUR".to_string());
+
+    let stats_content = print_stats(stats, daily_rate, &currency);
     println!("{}", stats_content);
 }
 
@@ -37,7 +48,7 @@ pub fn stats(not_path: &str, args: Vec<String>) {
 mod tests {
     use super::stats;
     use crate::events::models::Event;
-    use std::{env, fs};
+    use std::fs;
     use tempfile::tempdir;
 
     fn write_events_file(base: &str, month: &str, events: &[Event]) {
@@ -64,8 +75,6 @@ mod tests {
     fn stats_prints_monthly_summary_for_valid_month() {
         let dir = tempdir().unwrap();
         let not_path = dir.path().to_str().unwrap();
-        env::set_var("NOST_WORK_SALARY", "100");
-        env::set_var("NOST_WORK_CURRENCY", "EUR");
 
         write_events_file(
             dir.path().to_str().unwrap(),
