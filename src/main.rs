@@ -41,8 +41,8 @@ fn main() {
         } else {
             work(&not_path(), None);
         }
-    } else if args[1] == "work-day-recap" || args[1] == "wdr" {
-        work_day_recap(args.get(2).cloned());
+    } else if args[1] == "work-day-recap" || args[1] == "d" {
+        work_day_recap(&not_path(), args.get(2).cloned());
     } else if args[1] == "stats" || args[1] == "s" {
         stats(&not_path(), args);
     } else {
@@ -62,20 +62,21 @@ fn not_path() -> String {
 
 fn print_help() {
     println!(
-        "nost {} - a markdown-based NOT note generator\n\
-\n\
-Usage: nost <COMMAND> [ARGS]\n\
-\n\
-Commands:\n\
-  new, n [YYYY-MM-DD]   Create (or open) a note for today or the given date\n\
-  work, w [YYYY-MM-DD]  Record a work session\n\
-  stats, s             Show statistics\n\
-\n\
-Options:\n\
-  -h, --help           Print this help\n\
-  -V, --version        Print version\n\
-\n\
-Configuration:\n\
+        "nost {} - a markdown-based NOT note generator
+
+Usage: nost <COMMAND> [ARGS]
+
+Commands:
+  new, n [YYYY-MM-DD]             Create (or open) a note for today or the given date
+  work, w [YYYY-MM-DD]            Record a work session
+  work-day-recap, d [YYYY-MM-DD]  Write the day's recap in the work note with Claude
+  stats, s [YYYY-MM]              Show statistics
+
+Options:
+  -h, --help                      Print this help
+  -V, --version                   Print version
+
+Configuration:
   Reads `not_path` and `language` from config.toml (see config.toml.dist).",
         env!("CARGO_PKG_VERSION")
     );

@@ -121,7 +121,7 @@ cargo run work-day-recap
 Or, for a given day:
 
 ```sh
-cargo run wdr 2026-07-31
+cargo run d 2026-07-31
 ```
 
 Running it again replaces the existing `## Bilan` section.
