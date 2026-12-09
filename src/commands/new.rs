@@ -5,7 +5,10 @@ use crate::{
 pub fn new(date_in_string: Option<String>) {
     println!("Creating new note...");
     let _ = initialize_project();
-    let _ = create_note_file_with_folders("default".to_string(), date_in_string);
+    if let Err(e) = create_note_file_with_folders("default".to_string(), date_in_string) {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
 
     println!("✅ Note has been created successfully!");
 }

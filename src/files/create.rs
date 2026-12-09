@@ -34,7 +34,7 @@ pub fn create_note_file_with_folders(
             return Err(Error::other(format!(
                 "🛑 Could not read `not_path` from configuration: {e}.\n\
                  Make sure a `config.toml` exists (copy it from `config.toml.dist`) \
-                 with a `not_path` entry, or set the NOT_PATH environment variable."
+                 with a `not_path` entry."
             )));
         }
     };

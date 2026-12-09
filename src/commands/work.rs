@@ -55,8 +55,10 @@ pub fn work(date_in_string: Option<String>) {
     };
 
     // Create (or reuse) the work file.
-    let _not_path =
-        create_note_file_with_folders("work".to_string(), Some(resolved_date.clone())).unwrap();
+    if let Err(e) = create_note_file_with_folders("work".to_string(), Some(resolved_date.clone())) {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
 
     let last_event = crate::events::find::find_last_event(date_in_string.clone());
     let _next_event = compute_next_event(last_event, &resolved_date, &Local::now().to_rfc3339());
