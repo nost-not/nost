@@ -12,7 +12,7 @@ use crate::{
     files::{build_paths::build_folder_path, name::name_from_iso_date_str},
 };
 
-const REPORT_HEADING: &str = "## Bilan";
+const RECAP_HEADING: &str = "## Bilan";
 const DEFAULT_CLAUDE_PATH: &str = "claude";
 
 pub fn next_work_day(date: NaiveDate) -> NaiveDate {
@@ -66,13 +66,13 @@ Rules:
 }
 
 /// Replace the body of the `## Bilan` section, or append the section if missing.
-pub fn upsert_report_section(note: &str, report: &str) -> String {
-    let section = format!("{}\n\n{}\n", REPORT_HEADING, report.trim());
+pub fn upsert_recap_section(note: &str, recap: &str) -> String {
+    let section = format!("{}\n\n{}\n", RECAP_HEADING, recap.trim());
     let lines: Vec<&str> = note.lines().collect();
 
     let Some(start) = lines
         .iter()
-        .rposition(|line| line.trim_end() == REPORT_HEADING)
+        .rposition(|line| line.trim_end() == RECAP_HEADING)
     else {
         return format!("{}\n\n{}", note.trim_end(), section);
     };
@@ -112,14 +112,14 @@ fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, Str
         return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
     }
 
-    let report = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    if report.is_empty() {
-        return Err("claude returned an empty report".to_string());
+    let recap = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if recap.is_empty() {
+        return Err("claude returned an empty recap".to_string());
     }
-    Ok(report)
+    Ok(recap)
 }
 
-pub fn report(date_in_string: Option<String>) {
+pub fn work_day_recap(date_in_string: Option<String>) {
     let config = get_config().unwrap_or_else(|e| {
         eprintln!("🛑 Cannot read the configuration: {}", e);
         std::process::exit(1);
@@ -137,21 +137,21 @@ pub fn report(date_in_string: Option<String>) {
         std::process::exit(1);
     });
 
-    println!("Writing the report of {} with Claude...", day);
+    println!("Writing the work day recap of {} with Claude...", day);
     let claude_path = config.claude_path.as_deref().unwrap_or(DEFAULT_CLAUDE_PATH);
-    let report = ask_claude(claude_path, &build_prompt(date, &config.language), &note)
+    let recap = ask_claude(claude_path, &build_prompt(date, &config.language), &note)
         .unwrap_or_else(|e| {
             eprintln!("🛑 Claude failed: {}", e);
             std::process::exit(1);
         });
 
-    fs::write(&note_path, upsert_report_section(&note, &report)).unwrap_or_else(|e| {
+    fs::write(&note_path, upsert_recap_section(&note, &recap)).unwrap_or_else(|e| {
         eprintln!("🛑 Cannot write the work note {}: {}", note_path, e);
         std::process::exit(1);
     });
 
-    println!("\n{}\n", report);
-    println!("✅ Report written in {}", note_path);
+    println!("\n{}\n", recap);
+    println!("✅ Work day recap written in {}", note_path);
 }
 
 #[cfg(test)]
@@ -185,7 +185,7 @@ mod tests {
     fn test_upsert_appends_when_missing() {
         let note = "# Lundi\n\n## Tâche\n\nfait\n";
         assert_eq!(
-            upsert_report_section(note, "Lundi:\n\n- fait"),
+            upsert_recap_section(note, "Lundi:\n\n- fait"),
             "# Lundi\n\n## Tâche\n\nfait\n\n## Bilan\n\nLundi:\n\n- fait\n"
         );
     }
@@ -194,7 +194,7 @@ mod tests {
     fn test_upsert_replaces_existing_section() {
         let note = "# Lundi\n\n## Bilan de la veille\n\n- hier\n\n## Bilan\n\nancien\n";
         assert_eq!(
-            upsert_report_section(note, "nouveau"),
+            upsert_recap_section(note, "nouveau"),
             "# Lundi\n\n## Bilan de la veille\n\n- hier\n\n## Bilan\n\nnouveau\n"
         );
     }
@@ -203,7 +203,7 @@ mod tests {
     fn test_upsert_keeps_following_sections() {
         let note = "# Lundi\n\n## Bilan\n\nancien\n\n## Après\n\nreste\n";
         assert_eq!(
-            upsert_report_section(note, "nouveau"),
+            upsert_recap_section(note, "nouveau"),
             "# Lundi\n\n## Bilan\n\nnouveau\n\n## Après\n\nreste\n"
         );
     }

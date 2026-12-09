@@ -4,5 +4,5 @@ language="en"
 # optional, last hour of the work day (0-23), default is 6
 # times before this hour are considered part of the previous day
 # work_day_last_hour=6
-# optional, path to the Claude Code CLI used by `nost report`, default is "claude"
+# optional, path to the Claude Code CLI used by `nost work-day-recap`, default is "claude"
 # claude_path="claude"
