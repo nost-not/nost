@@ -11,7 +11,6 @@ use crate::commands::work::work;
 use dotenv::dotenv;
 use std::env;
 
-// todo: add a version number for nost and for not
 fn main() {
     dotenv().ok();
     env_logger::init();
@@ -19,7 +18,7 @@ fn main() {
     let args: Vec<String> = env::args().collect();
 
     if args.len() <= 1 {
-        println!("You need to pass at least one argument.");
+        eprintln!("You need to pass at least one argument.");
         print_help();
         std::process::exit(1);
     } else if args[1] == "--version" || args[1] == "-V" {
@@ -65,8 +64,8 @@ Options:\n\
   -V, --version        Print version\n\
 \n\
 Configuration:\n\
-  Reads `not_path` and `language` from config.toml (see config.toml.dist),\n\
-  or the NOT_PATH environment variable.",
+  Reads `not_path` and `language` from config.toml (see config.toml.dist).\n\
+  Also requires the NOT_PATH environment variable (see .env.dist).",
         env!("CARGO_PKG_VERSION")
     );
 }
