@@ -91,6 +91,21 @@ pub fn upsert_recap_section(note: &str, recap: &str) -> String {
     result
 }
 
+/// Describe a failed `claude` run: its exit status and what it printed.
+/// `claude -p` prints some errors (e.g. "Not logged in") on stdout, not stderr.
+pub fn failure_message(status: &str, stderr: &str, stdout: &str) -> String {
+    let details = [stderr.trim(), stdout.trim()]
+        .into_iter()
+        .filter(|text| !text.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n");
+    if details.is_empty() {
+        format!("claude {} without any output", status)
+    } else {
+        format!("claude {}:\n{}", status, details)
+    }
+}
+
 fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, String> {
     let mut child = Command::new(claude_path)
         .args(["-p", prompt, "--output-format", "text"])
@@ -98,7 +113,13 @@ fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, Str
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("cannot run \"{}\": {}", claude_path, e))?;
+        .map_err(|e| {
+            format!(
+                "cannot run \"{}\": {}.\n\
+                 Install Claude Code (https://claude.com/claude-code) or set `claude_path` in config.toml.",
+                claude_path, e
+            )
+        })?;
 
     child
         .stdin
@@ -109,7 +130,11 @@ fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, Str
 
     let output = child.wait_with_output().map_err(|e| e.to_string())?;
     if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
+        return Err(failure_message(
+            &output.status.to_string(),
+            &String::from_utf8_lossy(&output.stderr),
+            &String::from_utf8_lossy(&output.stdout),
+        ));
     }
 
     let recap = String::from_utf8_lossy(&output.stdout).trim().to_string();
@@ -205,6 +230,22 @@ mod tests {
         assert_eq!(
             upsert_recap_section(note, "nouveau"),
             "# Lundi\n\n## Bilan\n\nnouveau\n\n## Après\n\nreste\n"
+        );
+    }
+
+    #[test]
+    fn failure_message_shows_stdout_when_stderr_is_empty() {
+        assert_eq!(
+            failure_message("exit status: 1", "", "Not logged in · Please run /login\n"),
+            "claude exit status: 1:\nNot logged in · Please run /login"
+        );
+    }
+
+    #[test]
+    fn failure_message_without_output() {
+        assert_eq!(
+            failure_message("exit status: 2", " ", ""),
+            "claude exit status: 2 without any output"
         );
     }
 }
