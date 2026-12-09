@@ -10,11 +10,9 @@ use crate::commands::stats::stats;
 use crate::commands::work::work;
 use crate::commands::work_day_recap::work_day_recap;
 use crate::configurations::get::get_not_path;
-use dotenv::dotenv;
 use std::env;
 
 fn main() {
-    dotenv().ok();
     env_logger::init();
 
     let args: Vec<String> = env::args().collect();

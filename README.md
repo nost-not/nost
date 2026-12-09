@@ -39,6 +39,11 @@ not_path="/path/to/your/notes"
 language="fr"
 ```
 
+Optional keys: `work_day_last_hour`, and `work_daily_rate` / `work_currency`
+for the salary shown by `nost stats`. See `config.toml.dist`.
+
+Logs are set with the `RUST_LOG` environment variable (e.g. `RUST_LOG=debug`).
+
 ## Create a note
 
 ```sh

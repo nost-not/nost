@@ -1,9 +1,8 @@
 use crate::statistics::models::{MonthStats, WeekId, WeekStats};
 use chrono::Datelike;
 use chrono::NaiveDate;
-use std::env;
 
-pub fn print_stats(stats: MonthStats) -> String {
+pub fn print_stats(stats: MonthStats, daily_rate: f32, currency: &str) -> String {
     // would be better to return a Result<String, Error> but for now we just return a String
     let header =
         "\n| Day | Date       | Hours | Acc |\n|-----|------------|-------|-----|\n".to_string();
@@ -46,21 +45,6 @@ pub fn print_stats(stats: MonthStats) -> String {
         stats.total_duration_in_minutes as f32 / 60.0
     ));
 
-    // replace env, use config
-    let daily_rate: f32 = env::var("NOST_WORK_SALARY")
-        .unwrap_or_else(|_| {
-            eprintln!("NOST_WORK_SALARY environment variable not set.");
-            "0".to_string()
-        })
-        .parse()
-        .unwrap_or(0.0);
-
-    // replace env, use config
-    let currency = env::var("NOST_WORK_CURRENCY").unwrap_or_else(|_| {
-        eprintln!("NOST_WORK_CURRENCY environment variable not set.");
-        "EUR".to_string()
-    });
-
     let salary = if stats.total_work_days > 0 {
         daily_rate * stats.total_work_days as f32
     } else {
@@ -76,14 +60,11 @@ pub fn print_stats(stats: MonthStats) -> String {
 mod tests {
     use super::print_stats;
     use crate::statistics::models::{MonthStats, Stats, WeekId, WeekStats};
-    use std::{collections::HashMap, env};
+    use std::collections::HashMap;
 
     #[test]
     #[serial_test::serial]
     fn print_stats_renders_totals_and_salary() {
-        env::set_var("NOST_WORK_SALARY", "120");
-        env::set_var("NOST_WORK_CURRENCY", "EUR");
-
         let mut work_stats_by_week = HashMap::new();
         work_stats_by_week.insert(
             WeekId {
@@ -111,7 +92,7 @@ mod tests {
             work_stats_by_week,
         };
 
-        let rendered = print_stats(stats);
+        let rendered = print_stats(stats, 120.0, "EUR");
 
         assert!(rendered.contains("| Work Days | 2"));
         assert!(rendered.contains("| Total     | 3.00 |"));
@@ -121,9 +102,6 @@ mod tests {
     #[test]
     #[serial_test::serial]
     fn print_stats_sorts_weeks_and_days() {
-        env::set_var("NOST_WORK_SALARY", "100");
-        env::set_var("NOST_WORK_CURRENCY", "EUR");
-
         let mut work_stats_by_week = HashMap::new();
         // Insert week 33 first on purpose (to verify sorting by week id)
         work_stats_by_week.insert(
@@ -167,7 +145,7 @@ mod tests {
             work_stats_by_week,
         };
 
-        let rendered = print_stats(stats);
+        let rendered = print_stats(stats, 100.0, "EUR");
 
         let idx_0805 = rendered.find("2026-08-05").unwrap();
         let idx_0806 = rendered.find("2026-08-06").unwrap();
@@ -180,16 +158,13 @@ mod tests {
     #[test]
     #[serial_test::serial]
     fn print_stats_zero_work_days_has_zero_salary() {
-        env::set_var("NOST_WORK_SALARY", "500");
-        env::set_var("NOST_WORK_CURRENCY", "USD");
-
         let stats = MonthStats {
             total_duration_in_minutes: 0,
             total_work_days: 0,
             work_stats_by_week: HashMap::new(),
         };
 
-        let rendered = print_stats(stats);
+        let rendered = print_stats(stats, 500.0, "USD");
 
         assert!(rendered.contains("| Work Days | 0"));
         assert!(rendered.contains("| Total     | 0.00 |"));

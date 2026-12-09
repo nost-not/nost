@@ -6,3 +6,7 @@ language="en"
 # work_day_last_hour=6
 # optional, path to the Claude Code CLI used by `nost work-day-recap`, default is "claude"
 # claude_path="claude"
+# optional, daily rate used by `nost stats` to compute the salary, default is 0
+# work_daily_rate=500
+# optional, currency of the salary shown by `nost stats`, default is "EUR"
+# work_currency="EUR"

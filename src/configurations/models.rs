@@ -7,11 +7,20 @@ pub struct Config {
     pub language: String,
     pub work_day_last_hour: Option<u32>,
     pub claude_path: Option<String>,
+    pub work_daily_rate: Option<f32>,
+    pub work_currency: Option<String>,
 }
 
 impl Config {
     pub fn keys() -> &'static [&'static str] {
-        &["not_path", "language", "work_day_last_hour", "claude_path"]
+        &[
+            "not_path",
+            "language",
+            "work_day_last_hour",
+            "work_daily_rate",
+            "work_currency",
+            "claude_path",
+        ]
     }
 
     pub fn get_value(&self, key: &str) -> Option<String> {
@@ -20,6 +29,8 @@ impl Config {
             "language" => Some(self.language.clone()),
             "work_day_last_hour" => self.work_day_last_hour.map(|h| h.to_string()),
             "claude_path" => self.claude_path.clone(),
+            "work_daily_rate" => self.work_daily_rate.map(|r| r.to_string()),
+            "work_currency" => self.work_currency.clone(),
             _ => None,
         }
     }
