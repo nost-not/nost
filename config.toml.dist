@@ -1,3 +1,4 @@
+# Copy this file to ~/.config/nost/config.toml ($XDG_CONFIG_HOME/nost/config.toml if set)
 not_path=""
 # optionnal, default is 'en', only 'en' and 'fr' are supported for now
 language="en"
