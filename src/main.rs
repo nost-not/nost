@@ -9,13 +9,17 @@ use crate::commands::new::new;
 use crate::commands::stats::stats;
 use crate::commands::work::work;
 use crate::commands::work_day_recap::work_day_recap;
+use crate::configurations::find::set_config_path;
 use crate::configurations::get::get_not_path;
 use std::env;
 
 fn main() {
     env_logger::init();
 
-    let args: Vec<String> = env::args().collect();
+    let args = take_config_option(env::args().collect()).unwrap_or_else(|e| {
+        eprintln!("🛑 {e}");
+        std::process::exit(1);
+    });
 
     if args.len() <= 1 {
         eprintln!("You need to pass at least one argument.");
@@ -50,7 +54,24 @@ fn main() {
     }
 }
 
-/// Read `not_path` from config.toml, or exit with an actionable error.
+/// Remove `--config <FILE>` (or `--config=<FILE>`) from the arguments and use that file.
+fn take_config_option(args: Vec<String>) -> Result<Vec<String>, String> {
+    let mut remaining = Vec::with_capacity(args.len());
+    let mut iter = args.into_iter();
+    while let Some(arg) = iter.next() {
+        if arg == "--config" {
+            let path = iter.next().ok_or("--config needs a file path")?;
+            set_config_path(path.into());
+        } else if let Some(path) = arg.strip_prefix("--config=") {
+            set_config_path(path.into());
+        } else {
+            remaining.push(arg);
+        }
+    }
+    Ok(remaining)
+}
+
+/// Read `not_path` from the configuration, or exit with an actionable error.
 fn not_path() -> String {
     get_not_path().unwrap_or_else(|e| {
         eprintln!("{e}");
@@ -62,7 +83,7 @@ fn print_help() {
     println!(
         "nost {} - a markdown-based NOT note generator
 
-Usage: nost <COMMAND> [ARGS]
+Usage: nost [--config <FILE>] <COMMAND> [ARGS]
 
 Commands:
   new, n [YYYY-MM-DD]             Create (or open) a note for today or the given date
@@ -71,11 +92,13 @@ Commands:
   stats, s [YYYY-MM]              Show statistics
 
 Options:
+  --config <FILE>                 Use this config file instead of the default one
   -h, --help                      Print this help
   -V, --version                   Print version
 
 Configuration:
-  Reads `not_path` and `language` from config.toml (see config.toml.dist).",
+  Reads ~/.config/nost/config.toml ($XDG_CONFIG_HOME/nost/config.toml if set),
+  or the file given with --config. See config.toml.dist.",
         env!("CARGO_PKG_VERSION")
     );
 }
