@@ -32,7 +32,14 @@ alias nost="RUST_LOG=warn /path/to/nost/target/release/nost"
 
 ## Configure the app
 
-Copy `config.toml.dist` into `config.toml` and update the values. For example:
+Copy `config.toml.dist` into `~/.config/nost/config.toml`
+(or `$XDG_CONFIG_HOME/nost/config.toml` if `XDG_CONFIG_HOME` is set) and update the values:
+
+```sh
+mkdir -p ~/.config/nost && cp config.toml.dist ~/.config/nost/config.toml
+```
+
+For example:
 
 ```toml
 not_path="/path/to/your/notes"
@@ -41,6 +48,11 @@ language="fr"
 
 Optional keys: `work_day_last_hour`, and `work_daily_rate` / `work_currency`
 for the salary shown by `nost stats`. See `config.toml.dist`.
+
+To use another file, pass `--config <FILE>` before the command (e.g. `nost --config ./config.toml n`).
+
+A `config.toml` at the root of the nost checkout is still read when the default file
+does not exist, with a deprecation warning: move it to `~/.config/nost/config.toml`.
 
 Logs are set with the `RUST_LOG` environment variable (e.g. `RUST_LOG=debug`).
 
@@ -117,7 +129,7 @@ cargo run s
 Write the `## Bilan` section of the day's work note with [Claude Code](https://claude.com/claude-code):
 what was done today and the plan for the next work day, without naming people.
 
-Requires the `claude` CLI (set `claude_path` in `config.toml` if it is not in your `PATH`).
+Requires the `claude` CLI (set `claude_path` in the configuration if it is not in your `PATH`).
 
 ```sh
 cargo run work-day-recap

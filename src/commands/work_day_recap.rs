@@ -116,7 +116,7 @@ fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, Str
         .map_err(|e| {
             format!(
                 "cannot run \"{}\": {}.\n\
-                 Install Claude Code (https://claude.com/claude-code) or set `claude_path` in config.toml.",
+                 Install Claude Code (https://claude.com/claude-code) or set `claude_path` in the nost configuration.",
                 claude_path, e
             )
         })?;
