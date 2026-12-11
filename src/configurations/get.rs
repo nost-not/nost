@@ -6,8 +6,10 @@ use crate::configurations::models::Config;
 // Load and parse the config file into a Config struct
 pub fn get_config() -> Result<Config, Box<dyn std::error::Error>> {
     let config_path = find_config_path()?;
-    let content = fs::read_to_string(&config_path)?;
-    let config: Config = toml::from_str(&content)?;
+    let content = fs::read_to_string(&config_path)
+        .map_err(|e| format!("cannot read {}: {}", config_path.display(), e))?;
+    let config: Config = toml::from_str(&content)
+        .map_err(|e| format!("invalid {}: {}", config_path.display(), e))?;
 
     Ok(config)
 }
@@ -21,8 +23,8 @@ pub fn get_config() -> Result<Config, Box<dyn std::error::Error>> {
  * This is the only source for this path.
  */
 pub fn get_not_path() -> Result<String, String> {
-    let hint = "Make sure a `config.toml` exists (copy it from `config.toml.dist`) \
-                with a non-empty `not_path` entry.";
+    let hint = "Create ~/.config/nost/config.toml from `config.toml.dist` \
+                (or pass another file with --config <FILE>) with a non-empty `not_path` entry.";
     match get_value_from_config("not_path") {
         Ok(path) if !path.trim().is_empty() => Ok(path),
         Ok(_) => Err(format!("🛑 `not_path` is empty in configuration.\n{hint}")),
