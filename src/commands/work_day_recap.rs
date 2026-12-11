@@ -13,7 +13,7 @@ use crate::{
 };
 
 const RECAP_HEADING: &str = "## Bilan";
-const DEFAULT_CLAUDE_PATH: &str = "claude";
+pub const DEFAULT_CLAUDE_PATH: &str = "claude";
 
 pub fn next_work_day(date: NaiveDate) -> NaiveDate {
     let mut next = date + Duration::days(1);
@@ -106,7 +106,7 @@ pub fn failure_message(status: &str, stderr: &str, stdout: &str) -> String {
     }
 }
 
-fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, String> {
+pub fn ask_claude(claude_path: &str, prompt: &str, note: &str) -> Result<String, String> {
     let mut child = Command::new(claude_path)
         .args(["-p", prompt, "--output-format", "text"])
         .stdin(Stdio::piped())
