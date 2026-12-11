@@ -131,6 +131,25 @@ cargo run d 2026-07-31
 
 Running it again replaces the existing `## Bilan` section.
 
+## Write the month's work summary
+
+`nost work-month-recap` (alias `m`) sends the work notes (`*.work.md`) of the month to Claude
+and writes the summary in `<not_path>/<year>/<month>/monthly-summary.work.md`.
+The work month runs from the 25th of the previous month to the 24th of the month;
+days without a work note are skipped.
+
+```sh
+cargo run work-month-recap
+```
+
+Or, for a given month:
+
+```sh
+cargo run m 2026-11
+```
+
+Running it again replaces the file.
+
 ## Development
 
 Unit tests:

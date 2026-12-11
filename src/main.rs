@@ -9,6 +9,7 @@ use crate::commands::new::new;
 use crate::commands::stats::stats;
 use crate::commands::work::work;
 use crate::commands::work_day_recap::work_day_recap;
+use crate::commands::work_month_recap::work_month_recap;
 use crate::configurations::get::get_not_path;
 use std::env;
 
@@ -41,6 +42,8 @@ fn main() {
         }
     } else if args[1] == "work-day-recap" || args[1] == "d" {
         work_day_recap(&not_path(), args.get(2).cloned());
+    } else if args[1] == "work-month-recap" || args[1] == "m" {
+        work_month_recap(&not_path(), args.get(2).cloned());
     } else if args[1] == "stats" || args[1] == "s" {
         stats(&not_path(), args);
     } else {
@@ -68,6 +71,7 @@ Commands:
   new, n [YYYY-MM-DD]             Create (or open) a note for today or the given date
   work, w [YYYY-MM-DD]            Record a work session
   work-day-recap, d [YYYY-MM-DD]  Write the day's recap in the work note with Claude
+  work-month-recap, m [YYYY-MM]   Write the month's work summary with Claude
   stats, s [YYYY-MM]              Show statistics
 
 Options:
