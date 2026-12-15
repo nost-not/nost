@@ -45,8 +45,8 @@ pub fn print_stats(stats: MonthStats, daily_rate: f32, currency: &str) -> String
         stats.total_duration_in_minutes as f32 / 60.0
     ));
 
-    let salary = if stats.total_work_days > 0 {
-        daily_rate * stats.total_work_days as f32
+    let salary = if stats.total_work_days > 0.0 {
+        daily_rate * stats.total_work_days
     } else {
         0.0
     };
@@ -88,7 +88,7 @@ mod tests {
 
         let stats = MonthStats {
             total_duration_in_minutes: 180,
-            total_work_days: 2,
+            total_work_days: 2.0,
             work_stats_by_week,
         };
 
@@ -141,7 +141,7 @@ mod tests {
 
         let stats = MonthStats {
             total_duration_in_minutes: 180,
-            total_work_days: 3,
+            total_work_days: 3.0,
             work_stats_by_week,
         };
 
@@ -156,11 +156,25 @@ mod tests {
     }
 
     #[test]
+    fn print_stats_pays_half_days() {
+        let stats = MonthStats {
+            total_duration_in_minutes: 720,
+            total_work_days: 1.5,
+            work_stats_by_week: HashMap::new(),
+        };
+
+        let rendered = print_stats(stats, 100.0, "EUR");
+
+        assert!(rendered.contains("| Work Days | 1.5"));
+        assert!(rendered.contains("| Salary    | 150.00 EUR |"));
+    }
+
+    #[test]
     #[serial_test::serial]
     fn print_stats_zero_work_days_has_zero_salary() {
         let stats = MonthStats {
             total_duration_in_minutes: 0,
-            total_work_days: 0,
+            total_work_days: 0.0,
             work_stats_by_week: HashMap::new(),
         };
 
