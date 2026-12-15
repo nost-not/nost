@@ -112,6 +112,18 @@ Or
 cargo run s
 ```
 
+### Half days
+
+A worked day counts as one day in the stats (and the salary). To count a day
+as a half day:
+
+```sh
+cargo run work-day 2026-12-11 --half
+```
+
+Or `cargo run wd 2026-12-11 --half`. Use `--full` to count it back as a full day.
+Half days are stored in `.nost/days/<YYYY-MM>.ndjson`.
+
 ## Work day recap (WIP)
 
 Write the `## Bilan` section of the day's work note with [Claude Code](https://claude.com/claude-code):

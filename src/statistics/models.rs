@@ -15,7 +15,7 @@ pub struct WeekStats {
 #[derive(Debug, Clone)]
 pub struct MonthStats {
     pub total_duration_in_minutes: i32,
-    pub total_work_days: i32,
+    pub total_work_days: f32, // a half day counts as 0.5
     pub work_stats_by_week: HashMap<WeekId, WeekStats>,
 }
 

@@ -1,6 +1,7 @@
 mod commands;
 mod configurations;
 mod dates;
+mod days;
 mod events;
 mod files;
 mod projects;
@@ -8,6 +9,7 @@ mod statistics;
 use crate::commands::new::new;
 use crate::commands::stats::stats;
 use crate::commands::work::work;
+use crate::commands::work_day::work_day;
 use crate::commands::work_day_recap::work_day_recap;
 use crate::commands::work_month_recap::work_month_recap;
 use crate::configurations::get::get_not_path;
@@ -40,6 +42,8 @@ fn main() {
         } else {
             work(&not_path(), None);
         }
+    } else if args[1] == "work-day" || args[1] == "wd" {
+        work_day(&not_path(), &args);
     } else if args[1] == "work-day-recap" || args[1] == "d" {
         work_day_recap(&not_path(), args.get(2).cloned());
     } else if args[1] == "work-month-recap" || args[1] == "m" {
@@ -70,6 +74,8 @@ Usage: nost <COMMAND> [ARGS]
 Commands:
   new, n [YYYY-MM-DD]             Create (or open) a note for today or the given date
   work, w [YYYY-MM-DD]            Record a work session
+  work-day, wd <YYYY-MM-DD> --half|--full
+                                  Count a day as a half day (or back as a full day)
   work-day-recap, d [YYYY-MM-DD]  Write the day's recap in the work note with Claude
   work-month-recap, m [YYYY-MM]   Write the month's work summary with Claude
   stats, s [YYYY-MM]              Show statistics

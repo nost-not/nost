@@ -1,4 +1,5 @@
 use crate::{
+    days::find::find_day_fractions,
     events::{find::find_all_events_file_paths, models::Event},
     statistics::models::{MonthStats, Stats, WeekId, WeekStats},
 };
@@ -55,10 +56,16 @@ pub fn compute_month_stats(
         .collect::<Vec<Event>>();
 
     log::debug!("Loaded {} events from journal.", events.len());
-    Ok(compute_stats_from_events(events))
+    let day_fractions = find_day_fractions(not_path, &month_str);
+    Ok(compute_stats_from_events(events, &day_fractions))
 }
 
-pub fn compute_stats_from_events(events: Vec<Event>) -> MonthStats {
+/// `day_fractions` gives the share of a day that counts (e.g. 0.5 for a half day),
+/// a worked day missing from it counts as a full day.
+pub fn compute_stats_from_events(
+    events: Vec<Event>,
+    day_fractions: &HashMap<String, f32>,
+) -> MonthStats {
     // group events by workday (based on the event day, RFC3339-derived)
     let mut events_by_day: HashMap<String, Vec<Event>> = HashMap::new();
     for event in events {
@@ -111,7 +118,10 @@ pub fn compute_stats_from_events(events: Vec<Event>) -> MonthStats {
     // regroup the result in a month Stat and return it
     MonthStats {
         total_duration_in_minutes: total_duration,
-        total_work_days: worked_days_set.len() as i32,
+        total_work_days: worked_days_set
+            .iter()
+            .map(|day| day_fractions.get(day).copied().unwrap_or(1.0))
+            .sum(),
         work_stats_by_week,
     }
 }
@@ -142,6 +152,7 @@ pub fn compute_events_duration(events: &[Event]) -> i32 {
 mod tests {
     use super::{compute_events_duration, compute_month_stats, compute_stats_from_events};
     use crate::events::models::Event;
+    use std::collections::HashMap;
     use std::{env, fs};
     use tempfile::tempdir;
 
@@ -204,9 +215,9 @@ mod tests {
             ),
         ];
 
-        let stats = compute_stats_from_events(events);
+        let stats = compute_stats_from_events(events, &HashMap::new());
 
-        assert_eq!(stats.total_work_days, 2);
+        assert_eq!(stats.total_work_days, 2.0);
         assert_eq!(stats.total_duration_in_minutes, 180);
         assert_eq!(stats.work_stats_by_week.len(), 1);
     }
@@ -226,9 +237,9 @@ mod tests {
             ),
         ];
 
-        let stats = compute_stats_from_events(events);
+        let stats = compute_stats_from_events(events, &HashMap::new());
 
-        assert_eq!(stats.total_work_days, 1);
+        assert_eq!(stats.total_work_days, 1.0);
         assert_eq!(stats.total_duration_in_minutes, 180);
         assert_eq!(stats.work_stats_by_week.len(), 1);
         let week_stats = stats.work_stats_by_week.values().next().unwrap();
@@ -236,6 +247,54 @@ mod tests {
         assert_eq!(week_stats.work_stats.len(), 1);
         assert_eq!(week_stats.work_stats[0].day, "2026-08-05");
         assert_eq!(week_stats.work_stats[0].length_in_minutes, 180);
+    }
+
+    #[test]
+    fn compute_stats_from_events_counts_half_days() {
+        let events = vec![
+            make_event(
+                "2026-12-10",
+                "2026-12-10T09:00:00+01:00",
+                Some("2026-12-10T17:00:00+01:00"),
+            ),
+            make_event(
+                "2026-12-11",
+                "2026-12-11T09:00:00+01:00",
+                Some("2026-12-11T13:00:00+01:00"),
+            ),
+        ];
+        let day_fractions = HashMap::from([
+            ("2026-12-11".to_string(), 0.5),
+            // a half day without work session does not count
+            ("2026-12-12".to_string(), 0.5),
+        ]);
+
+        let stats = compute_stats_from_events(events, &day_fractions);
+
+        assert_eq!(stats.total_work_days, 1.5);
+        assert_eq!(stats.total_duration_in_minutes, 720);
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn compute_month_stats_reads_half_days_of_the_month() {
+        let dir = tempdir().unwrap();
+        let not_path = dir.path().to_str().unwrap();
+
+        write_ndjson_events(
+            not_path,
+            "2026-12",
+            &[make_event(
+                "2026-12-11",
+                "2026-12-11T09:00:00+01:00",
+                Some("2026-12-11T13:00:00+01:00"),
+            )],
+        );
+        crate::days::record::record_day_fraction(not_path, "2026-12-11", 0.5).unwrap();
+
+        let stats = compute_month_stats(not_path, Some("2026-12")).unwrap();
+
+        assert_eq!(stats.total_work_days, 0.5);
     }
 
     #[test]
@@ -272,7 +331,7 @@ mod tests {
 
         let stats = compute_month_stats(not_path, Some("2026-08")).unwrap();
 
-        assert_eq!(stats.total_work_days, 2);
+        assert_eq!(stats.total_work_days, 2.0);
         assert_eq!(stats.total_duration_in_minutes, 180);
         assert_eq!(stats.work_stats_by_week.len(), 1);
     }
