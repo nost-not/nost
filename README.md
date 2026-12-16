@@ -136,6 +136,24 @@ cargo run work-day 2026-12-11 --half
 Or `cargo run wd 2026-12-11 --half`. Use `--full` to count it back as a full day.
 Half days are stored in `.nost/days/<YYYY-MM>.ndjson`.
 
+## Commit the day's notes
+
+Commit, in the notes repo (`not_path`), the notes of the day and nost's work dates (`.nost/`).
+Changes to the notes since the previous work day are committed too, and listed.
+Any other change is left out and listed as a warning.
+
+```sh
+cargo run commit
+```
+
+Or, for a given day:
+
+```sh
+cargo run c 2026-12-16
+```
+
+The message is `Add 16th of december` for a new day, `Complete 16th of december` once the day was committed.
+
 ## Work day recap (WIP)
 
 Write the `## Bilan` section of the day's work note with [Claude Code](https://claude.com/claude-code):

@@ -6,6 +6,7 @@ mod events;
 mod files;
 mod projects;
 mod statistics;
+use crate::commands::commit::commit;
 use crate::commands::new::new;
 use crate::commands::stats::stats;
 use crate::commands::work::work;
@@ -52,6 +53,8 @@ fn main() {
         work_day_recap(&not_path(), args.get(2).cloned());
     } else if args[1] == "work-month-recap" || args[1] == "m" {
         work_month_recap(&not_path(), args.get(2).cloned());
+    } else if args[1] == "commit" || args[1] == "c" {
+        commit(&not_path(), args.get(2).cloned());
     } else if args[1] == "stats" || args[1] == "s" {
         stats(&not_path(), args);
     } else {
@@ -99,6 +102,7 @@ Commands:
                                   Count a day as a half day (or back as a full day)
   work-day-recap, d [YYYY-MM-DD]  Write the day's recap in the work note with Claude
   work-month-recap, m [YYYY-MM]   Write the month's work summary with Claude
+  commit, c [YYYY-MM-DD]          Commit the day's notes and work dates, warn about other changes
   stats, s [YYYY-MM]              Show statistics
 
 Options:
