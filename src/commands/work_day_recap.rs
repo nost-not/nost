@@ -27,16 +27,16 @@ fn weekday_name(date: NaiveDate, language: &str) -> &'static str {
     let index = date.weekday().num_days_from_monday() as usize;
     match language {
         "fr" => [
-            "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche",
+            "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
         ][index],
         _ => [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday",
         ][index],
     }
 }
@@ -53,15 +53,30 @@ pub fn build_prompt(date: NaiveDate, language: &str) -> String {
     format!(
         "The work note of the day is given on stdin. Write a short recap of the day for my team, in {output_language}.
 
-Rules:
-- Two blocks, each a line `{today}:` or `{next}:` followed by a blank line and a Markdown bullet list.
-- `{today}:` what was done today, from the note. Ignore the section recapping the previous day, except for items that were also worked on today.
-- `{next}:` what is planned for {next}: leftovers from today, todos and next steps found in the note. Meetings with a fixed time first (e.g. `14h: ...`).
-- One short factual line per item, grouped by topic. State the status in words (deployed, in review, to finish, blocked).
-- Keep open questions as items ending with `?`.
+Format:
+- One Markdown list, no blank line inside it. Two top-level bullets for the days, written exactly `- {today}:` and `- {next}:` (lowercase).
+- Each item is a sub-bullet indented by 2 spaces: `  - <Topic> : <what>.` The topic is the project or subject as named in the note.
+- An item listing contents (deploy, release...) ends with `:` and its contents are sub-sub-bullets indented by 4 spaces: nouns without article, no final period.
+- Example:
+- {today}:
+  - Admin : correctif du timeout déployé en prod.
+  - k8s : déploiement de configurations préparé, lancement prévu à 15h. Il contient :
+    - suppression des anciennes clés de signature
+    - nouvelles plages d'IP
+  - Image Docker : on garde l'ancienne ou on passe sur latest ?
+- {next}:
+  - 10h: weekly
+  - Certificats : reprendre le renouvellement.
+
+Content:
+- `{today}`: what was done today, from the note. Ignore the section recapping the previous day, except for items that were also worked on today.
+- `{next}`: what is planned for {next}: leftovers from today, todos and next steps found in the note. Meetings with a fixed time first (e.g. `14h: ...`).
+- One short factual line per item, grouped by topic, small items merged. State the status in words (deployed, in review, to finish, blocked).
+- Done items in nominal style (\"vérification des données\"), not passive sentences (\"les données ont été vérifiées\").
+- Keep open questions as items ending with `?`, in a short indirect form (\"le job a disparu, suppression manuelle ou auto ?\").
 - Do not name people; say \"the team\", \"a colleague\" or the organisation. Use an initial only if unavoidable.
 - Keep the project and product names exactly as written in the note.
-- Do not invent anything. Output only the two blocks, no heading, no introduction."
+- Do not invent anything. Output only the list, no heading, no introduction."
     )
 }
 
@@ -201,8 +216,9 @@ mod tests {
     #[test]
     fn test_build_prompt_uses_day_names() {
         let prompt = build_prompt(date("2026-12-04"), "fr");
-        assert!(prompt.contains("`Vendredi:`"));
-        assert!(prompt.contains("`Lundi:`"));
+        assert!(prompt.contains("`- vendredi:`"));
+        assert!(prompt.contains("`- lundi:`"));
+        assert!(!prompt.contains("Vendredi"));
         assert!(prompt.contains("in French"));
     }
 
@@ -210,8 +226,8 @@ mod tests {
     fn test_upsert_appends_when_missing() {
         let note = "# Lundi\n\n## Tâche\n\nfait\n";
         assert_eq!(
-            upsert_recap_section(note, "Lundi:\n\n- fait"),
-            "# Lundi\n\n## Tâche\n\nfait\n\n## Bilan\n\nLundi:\n\n- fait\n"
+            upsert_recap_section(note, "- lundi:\n  - fait"),
+            "# Lundi\n\n## Tâche\n\nfait\n\n## Bilan\n\n- lundi:\n  - fait\n"
         );
     }
 
